@@ -9,12 +9,6 @@ import android.widget.Toast;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.IOException;
-
-import okhttp3.Call;
-import okhttp3.Callback;
-import okhttp3.Response;
-
 public class CouponFormActivity extends androidx.appcompat.app.AppCompatActivity {
     private int couponId;
     private EditText title;
@@ -57,26 +51,8 @@ public class CouponFormActivity extends androidx.appcompat.app.AppCompatActivity
     }
 
     private void loadCoupon() {
-        ApiClient.authenticatedGet(
-                "/api/coupons/" + couponId,
-                TokenStore.get(this),
-                new Callback() {
-                    @Override
-                    public void onFailure(Call call, IOException error) {
-                    }
-
-                    @Override
-                    public void onResponse(Call call, Response response) throws IOException {
-                        String body = response.body().string();
-                        response.close();
-                        try {
-                            JSONObject coupon = new JSONObject(body).getJSONObject("data");
-                            runOnUiThread(() -> populate(coupon));
-                        } catch (JSONException ignored) {
-                        }
-                    }
-                }
-        );
+        JSONObject coupon = DemoStore.get(this, couponId);
+        if (coupon != null) populate(coupon);
     }
 
     private void populate(JSONObject coupon) {
@@ -93,6 +69,7 @@ public class CouponFormActivity extends androidx.appcompat.app.AppCompatActivity
     private void saveCoupon() {
         try {
             JSONObject payload = new JSONObject();
+            if (couponId > 0) payload.put("id", couponId);
             payload.put("title", title.getText().toString().trim());
             payload.put("brand", brand.getText().toString().trim());
             payload.put("code", code.getText().toString().trim());
@@ -102,30 +79,10 @@ public class CouponFormActivity extends androidx.appcompat.app.AppCompatActivity
             payload.put("expiry_date", expiryDate.getText().toString().trim());
             payload.put("description", description.getText().toString().trim());
             payload.put("terms", terms.getText().toString().trim());
-            String method = couponId > 0 ? "PUT" : "POST";
-            String path = couponId > 0 ? "/api/coupons/" + couponId : "/api/coupons";
-            ApiClient.authenticatedJson(method, path, TokenStore.get(this), payload,
-                    new Callback() {
-                        @Override
-                        public void onFailure(Call call, IOException error) {
-                            runOnUiThread(() -> Toast.makeText(
-                                    CouponFormActivity.this,
-                                    "Unable to save coupon",
-                                    Toast.LENGTH_LONG
-                            ).show());
-                        }
-
-                        @Override
-                        public void onResponse(Call call, Response response) throws IOException {
-                            boolean successful = response.isSuccessful();
-                            response.close();
-                            runOnUiThread(() -> {
-                                if (successful) finish();
-                                else Toast.makeText(CouponFormActivity.this,
-                                        "Unable to save coupon", Toast.LENGTH_LONG).show();
-                            });
-                        }
-                    });
+            payload.put("category", "Others");
+            DemoStore.save(this, payload);
+            Toast.makeText(this, "Coupon saved", Toast.LENGTH_SHORT).show();
+            finish();
         } catch (NumberFormatException | JSONException error) {
             Toast.makeText(this, "Enter valid coupon values", Toast.LENGTH_LONG).show();
         }

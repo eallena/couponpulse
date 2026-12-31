@@ -5,6 +5,7 @@ native Android Java client, and Python Tkinter desktop client.
 
 ## Features
 
+- Offline Android demo mode with bundled sample coupons
 - Registration, login, logout, and bearer-token authentication
 - Coupon CRUD, search, brand/category/expiry filters, sorting, favorites, and usage history
 - Automatic active, expiring-soon, used, and expired statuses
@@ -121,4 +122,5 @@ All coupon operations require a bearer token.
 - Signed APK: `apk/CouponPulse.apk`
 - APK size: approximately 5.73 MB
 - APK signature: verified with APK Signature Scheme v2
+- Android demo: works without Flask/backend access
 - Tkinter startup: **verified on Windows**

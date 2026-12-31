@@ -15,12 +15,8 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.IOException;
-import java.net.URLEncoder;
-
-import okhttp3.Call;
-import okhttp3.Callback;
-import okhttp3.Response;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 public class CouponActivity extends androidx.appcompat.app.AppCompatActivity {
     private LinearLayout list;
@@ -72,45 +68,13 @@ public class CouponActivity extends androidx.appcompat.app.AppCompatActivity {
     }
 
     private void loadCoupons() {
-        String query;
-        try {
-            query = "?search=" + URLEncoder.encode(search.getText().toString(), "UTF-8")
-                    + "&brand=" + URLEncoder.encode(brand.getText().toString(), "UTF-8")
-                    + "&category=" + URLEncoder.encode(category.getText().toString(), "UTF-8");
-        } catch (Exception error) {
-            query = "";
-        }
-        ApiClient.authenticatedGet(
-                "/api/coupons" + query,
-                TokenStore.get(this),
-                new CouponListCallback()
+        JSONArray coupons = DemoStore.filtered(
+                this,
+                search.getText().toString(),
+                brand.getText().toString(),
+                category.getText().toString()
         );
-    }
-
-    private class CouponListCallback implements Callback {
-        @Override
-        public void onFailure(Call call, IOException error) {
-            runOnUiThread(() -> Toast.makeText(
-                    CouponActivity.this, "Unable to load coupons", Toast.LENGTH_LONG
-            ).show());
-        }
-
-        @Override
-        public void onResponse(Call call, Response response) throws IOException {
-            String body = response.body().string();
-            response.close();
-            if (!response.isSuccessful()) {
-                return;
-            }
-            try {
-                JSONArray coupons = new JSONObject(body).getJSONArray("data");
-                runOnUiThread(() -> render(coupons));
-            } catch (JSONException error) {
-                runOnUiThread(() -> Toast.makeText(
-                        CouponActivity.this, "Invalid coupon response", Toast.LENGTH_LONG
-                ).show());
-            }
-        }
+        render(coupons);
     }
 
     private void render(JSONArray coupons) {
@@ -123,7 +87,10 @@ public class CouponActivity extends androidx.appcompat.app.AppCompatActivity {
                 row.setPadding(16, 16, 16, 16);
                 int id = coupon.getInt("id");
                 TextView details = new TextView(this);
-                int countdown = coupon.optInt("days_until_expiry");
+                long countdown = ChronoUnit.DAYS.between(
+                        LocalDate.now(),
+                        LocalDate.parse(coupon.optString("expiry_date"))
+                );
                 details.setText(coupon.getString("title") + "\n"
                         + coupon.getString("code") + " - " + coupon.getString("expiry_date")
                         + "\n" + countdown + " days");
@@ -162,22 +129,20 @@ public class CouponActivity extends androidx.appcompat.app.AppCompatActivity {
     }
 
     private void deleteCoupon(int id) {
-        ApiClient.authenticatedJson("DELETE", "/api/coupons/" + id,
-                TokenStore.get(this), null, new SimpleCallback("Deleted", true));
+        DemoStore.delete(this, id);
+        loadCoupons();
+        Toast.makeText(this, "Deleted", Toast.LENGTH_SHORT).show();
     }
 
     private void markUsed(int id) {
-        ApiClient.authenticatedJson("POST", "/api/coupons/" + id + "/use",
-                TokenStore.get(this), new JSONObject(), new SimpleCallback("Marked used", true));
+        DemoStore.markUsed(this, id);
+        loadCoupons();
+        Toast.makeText(this, "Marked used", Toast.LENGTH_SHORT).show();
     }
 
     private void setFavorite(int id, boolean favorite) {
-        try {
-            JSONObject payload = new JSONObject().put("is_favorite", favorite);
-            ApiClient.authenticatedJson("PUT", "/api/coupons/" + id + "/favorite",
-                    TokenStore.get(this), payload, new SimpleCallback("Favorite updated", false));
-        } catch (JSONException ignored) {
-        }
+        DemoStore.favorite(this, id, favorite);
+        Toast.makeText(this, "Favorite updated", Toast.LENGTH_SHORT).show();
     }
 
     private void copyCode(String code) {
@@ -186,28 +151,4 @@ public class CouponActivity extends androidx.appcompat.app.AppCompatActivity {
         Toast.makeText(this, "Coupon code copied", Toast.LENGTH_SHORT).show();
     }
 
-    private class SimpleCallback implements Callback {
-        private final String message;
-        private final boolean reload;
-
-        SimpleCallback(String message, boolean reload) {
-            this.message = message;
-            this.reload = reload;
-        }
-
-        @Override
-        public void onFailure(Call call, IOException error) {
-            runOnUiThread(() -> Toast.makeText(CouponActivity.this,
-                    "Request failed", Toast.LENGTH_LONG).show());
-        }
-
-        @Override
-        public void onResponse(Call call, Response response) throws IOException {
-            response.close();
-            runOnUiThread(() -> {
-                Toast.makeText(CouponActivity.this, message, Toast.LENGTH_SHORT).show();
-                if (reload) loadCoupons();
-            });
-        }
-    }
 }
