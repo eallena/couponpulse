@@ -1,167 +1,124 @@
-# <App Name>
+# CouponPulse
 
-> **Chest No:** `<Chest Number>`  
-> **Platform:** Android (Flutter)  
-> **Latest Release:** `v1.0.0` — `apk/<AppName>.apk`  
-> **Status:** `<Completed / Prototype / In Progress>`
+CouponPulse is a smart coupon manager with a Flask REST backend, SQLite persistence,
+native Android Java client, and Python Tkinter desktop client.
 
----
+## Features
 
-## Description
-
-<!-- Write a clear, engaging 6–8 line description covering:
-  1. What the app is and the real-world problem it solves.
-  2. Who the target users are.
-  3. Core workflows (what a user can actually do end-to-end).
-  4. What makes the experience smooth, safe, or practical.
-  5. Whether it runs offline/locally or connects to a backend.
-  6. The overall design approach (e.g., accessible Material 3 UI). -->
-
-`<Line 1: Introduce the app and the problem it addresses.>`
-`<Line 2: Explain who the primary users are and how they benefit.>`
-`<Line 3: Describe the core end-to-end workflow.>`
-`<Line 4: Highlight key capabilities such as search, filtering, tracking, or alerts.>`
-`<Line 5: Explain data storage/persistence and offline support.>`
-`<Line 6: Mention the UI/UX design focus (accessibility, clarity, light/dark mode).>`
-`<Line 7: Note privacy, validation, or safety safeguards included.>`
-`<Line 8: Summarize the current scope (e.g., local demo vs. live multi-user backend).>`
-
----
-
-## Outcome
-
-<!-- Summarize the concrete results achieved by this application in 3–5 lines or bullets. -->
-
-- **User Impact:** `<How the app simplifies, speeds up, or improves the target task.>`
-- **Functional Deliverable:** `<Fully working Flutter prototype with X screens, local persistence, and release APK.>`
-- **Quality & Reliability:** `<Verified with flutter analyze, unit/widget tests, and device/emulator testing.>`
-
----
-
-## Technology Used
-
-| Category | Technology / Tool |
-|---|---|
-| **Framework & Language** | Flutter, Dart |
-| **UI & Design** | Material 3 (`ThemeData`, light/dark themes, responsive layout) |
-| **State Management** | `<e.g., Provider / Riverpod / ChangeNotifier>` |
-| **Local Storage / DB** | `<e.g., SQLite (sqflite) / SharedPreferences / Hive>` |
-| **Media & Device APIs** | `<e.g., image_picker, path_provider, notifications, location>` |
-| **Testing & Quality** | `flutter_test`, `flutter analyze` |
-| **Version Control** | Git, GitHub (`commit-progression-changelog-builder` workflow) |
-
----
-
-## Key Features
-
-- **<Feature 1 Name>:** `<1–2 line explanation of what it does and why it matters.>`
-- **<Feature 2 Name>:** `<1–2 line explanation.>`
-- **<Feature 3 Name>:** `<1–2 line explanation.>`
-- **<Feature 4 Name>:** `<1–2 line explanation.>`
-- **<Feature 5 Name>:** `<1–2 line explanation.>`
-- **<Feature 6 Name>:** `<1–2 line explanation.>`
-
----
-
-## Screenshots
-
-<!-- Replace or add screenshots saved inside assets/screenshots/ -->
-
-| App Shell | `<Screen 2>` | `<Screen 3>` |
-| :---: | :---: | :---: |
-| ![App Shell](assets/screenshots/01-app-shell.png) | `<!-- assets/screenshots/02-...png -->` | `<!-- assets/screenshots/03-...png -->` |
-
----
-
-## App Icon (Optional)
-
-To set a custom Android app icon:
-1. Upload a square PNG image to `assets/icon.png` (recommended `1024×1024`).
-2. Run inside `Source-Code/`:
-   ```bash
-   flutter pub get
-   dart run flutter_launcher_icons
-   ```
-3. Rebuild the app/APK.
-
-> **No image?** Just leave it — if `assets/icon.png` isn't added, the default Flutter icon stays as-is and nothing breaks.
-
----
-
-## Latest Release & APK
-
-- **Version:** `v1.0.0`
-- **Build Command:** `flutter build apk --release`
-- **APK File:** [`apk/`](apk/) → `apk/<AppName>.apk`
-- **Changelog Entry:** See the top section of [CHANGELOG.md](CHANGELOG.md) for the latest release notes and commit progression.
-
----
+- Registration, login, logout, and bearer-token authentication
+- Coupon CRUD, search, brand/category/expiry filters, sorting, favorites, and usage history
+- Automatic active, expiring-soon, used, and expired statuses
+- 7-day, 3-day, and expiry-date reminders
+- Dashboard statistics and calendar-friendly expiry events
 
 ## Project Structure
 
 ```text
-.
-├── Source-Code/        # Flutter application (lib/, android/, web/, test/, pubspec.yaml)
-├── apk/                # Compiled release APK build output
-├── assets/
-│   └── screenshots/    # App screenshots embedded in README & documentation
-├── .agents/            # Commit progression changelog builder skill
-├── setup/              # Setup scripts (setup.ps1, setup.sh) & workflow instructions
-├── CHANGELOG.md        # Two-commit progression log & release history
-└── README.md           # Project overview & latest release documentation
+flask-backend/    Flask application, routes, reusable helpers, and tests
+desktop-tkinter/  Python Tkinter desktop application
+android-java/     Native Android Java/Gradle application
+database/         SQLite schema
+models/           Data model placeholders
+api-routes/       API route organization
+documentation/    Additional project documentation
+apk/              Release APK output
 ```
 
----
+## Prerequisites
 
-## Getting Started (How to Run)
+- Python 3.12+
+- Java 17
+- Android SDK Platform 35 and Build Tools 35
+- Android Gradle Plugin 8.7.3
+- Windows with Tkinter available
 
-### Prerequisites
-- Flutter SDK (latest stable)
-- Android Studio / Android SDK & JDK (for Android builds)
-- Git
+## Flask Backend
 
-### Run Locally
-```bash
-# 1. Clone the repository
-git clone <your-repo-url>
-cd <repo-folder>
+Create and activate a virtual environment:
 
-# 2. Install Flutter dependencies
-cd Source-Code
-flutter pub get
-
-# 3. Run the app
-flutter run
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r flask-backend\requirements.txt
+python flask-backend\app.py
 ```
 
-### Build Release APK
-```bash
-cd Source-Code
-flutter build apk --release
+The API runs at `http://127.0.0.1:5000`. Health check:
+
+```text
+GET /health
 ```
-Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-release.apk` into `apk/<AppName>.apk`.
 
----
+Set optional environment variables before starting:
 
-## Testing & Verification
+- `COUPONPULSE_DATABASE_PATH`
+- `COUPONPULSE_API_URL`
+- `COUPONPULSE_DEBUG`
+- `COUPONPULSE_SECRET_KEY`
 
-| Check | Command | Result |
-|---|---|---|
-| Static Analysis | `flutter analyze` | `<PASS / Notes>` |
-| Unit & Widget Tests | `flutter test` | `<PASS / X tests passed>` |
-| Release Build | `flutter build apk --release` | `<PASS / File size>` |
-| Device / Emulator Test | `flutter run` | `<Device model & notes>` |
+Do not commit `.env`, local SDK configuration, keystores, or secrets.
 
----
+## SQLite Database
 
-## Limitations & Future Scope
+The configured database is `database/couponpulse.db`. The Flask startup process creates
+the database and tables from `database/schema.sql`. Tables include users, categories,
+coupons, usage history, notification settings, and reminders.
 
-- **Current Limitations:** `<e.g., Local demo data only; no live cloud backend or push notifications yet.>`
-- **Future Enhancements:** `<e.g., Cloud sync, authentication, real-time notifications, analytics.>`
+## Tkinter Desktop
 
----
+With the Flask backend running:
 
-## Changelog
+```powershell
+python desktop-tkinter\app.py
+```
 
-Every milestone is tracked using a two-commit progression workflow.  
-View the full history in [CHANGELOG.md](CHANGELOG.md).
+The desktop app uses `desktop-tkinter/config.py`. Override the API URL with
+`COUPONPULSE_API_URL`.
+
+## Android
+
+Open `android-java/` in Android Studio or build from its directory:
+
+```powershell
+cd android-java
+.\gradlew.bat assembleRelease
+```
+
+For release signing, set:
+
+- `COUPONPULSE_KEYSTORE_PATH`
+- `COUPONPULSE_KEYSTORE_PASSWORD`
+- `COUPONPULSE_KEY_ALIAS`
+- `COUPONPULSE_KEY_PASSWORD`
+
+The Android emulator API URL defaults to `http://10.0.2.2:5000`. Override
+`COUPONPULSE_API_URL` in `local.properties` or Gradle properties.
+
+## API Summary
+
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `POST /api/auth/logout`
+- `GET /api/coupons`
+- `POST /api/coupons`
+- `GET /api/coupons/<id>`
+- `PUT /api/coupons/<id>`
+- `DELETE /api/coupons/<id>`
+- `POST /api/coupons/<id>/use`
+- `PUT /api/coupons/<id>/favorite`
+- `GET /api/coupons/favorites`
+- `GET /api/coupons/dashboard`
+- `GET /api/coupons/calendar`
+- `GET /api/coupons/usage-history`
+- `GET /api/reminders`
+- `PUT /api/reminders/preferences`
+
+All coupon operations require a bearer token.
+
+## Release Status
+
+- Android release build: **successful**
+- Signed APK: `apk/CouponPulse.apk`
+- APK size: approximately 5.73 MB
+- APK signature: verified with APK Signature Scheme v2
+- Tkinter startup: **verified on Windows**
